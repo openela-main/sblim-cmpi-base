@@ -2,7 +2,7 @@
 
 Name:           sblim-cmpi-base
 Version:        1.6.4
-Release:        29%{?dist}
+Release:        30%{?dist}
 Summary:        SBLIM CMPI Base Providers
 
 License:        EPL-1.0
@@ -26,6 +26,8 @@ Patch7:         sblim-cmpi-base-1.6.4-dont-install-license.patch
 Patch8:         sblim-cmpi-base-1.6.4-fix-get-os-install-date.patch
 # Patch9: fixes possible null pointer dereferences after strstr calls
 Patch9:         sblim-cmpi-base-1.6.4-fix-possible-null-dereference.patch
+# Patch10: adds support for Image Mode
+Patch10:        sblim-cmpi-base-1.6.4-image-mode.patch
 Requires:       cim-server sblim-indication_helper
 BuildRequires: make
 BuildRequires:  perl-generators
@@ -62,16 +64,17 @@ Testcase Files for the SBLIM Testsuite.
 %prep
 %setup -q
 autoreconf --install --force
-%patch0 -p0 -b .missing-fclose
-%patch1 -p0 -b .methods-enable
-%patch2 -p1 -b .double-fclose
-%patch3 -p1 -b .docdir
-%patch4 -p1 -b .pegasus-interop
-%patch5 -p1 -b .prov-reg-sfcb-systemd
-%patch6 -p1 -b .list-lib-dependencies
-%patch7 -p1 -b .dont-install-license
-%patch8 -p1 -b .fix-get-os-install-date
-%patch9 -p1 -b .fix-possible-null-dereference.patch
+%patch -P 0 -p0 -b .missing-fclose
+%patch -P 1 -p0 -b .methods-enable
+%patch -P 2 -p1 -b .double-fclose
+%patch -P 3 -p1 -b .docdir
+%patch -P 4 -p1 -b .pegasus-interop
+%patch -P 5 -p1 -b .prov-reg-sfcb-systemd
+%patch -P 6 -p1 -b .list-lib-dependencies
+%patch -P 7 -p1 -b .dont-install-license
+%patch -P 8 -p1 -b .fix-get-os-install-date
+%patch -P 9 -p1 -b .fix-possible-null-dereference
+%patch -P 10 -p1 -b .image-mode
 
 %build
 %configure --disable-static \
@@ -130,6 +133,10 @@ rm -f $RPM_BUILD_ROOT/%{_libdir}/cmpi/*a
 %postun -p /sbin/ldconfig
 
 %changelog
+* Fri Dec 12 2025 Vitezslav Crhonek <vcrhonek@redhat.com> - 1.6.4-30
+- Add support for Image Mode
+  Resolves: RHEL-132484
+
 * Wed Nov 27 2024 Vitezslav Crhonek <vcrhonek@redhat.com> - 1.6.4-29
 - Disable test subpackage
 
