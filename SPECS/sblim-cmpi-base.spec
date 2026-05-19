@@ -1,6 +1,8 @@
+%global with_test_subpackage 0
+
 Name:           sblim-cmpi-base
 Version:        1.6.4
-Release:        20%{?dist}
+Release:        21%{?dist}
 Summary:        SBLIM CMPI Base Providers
 
 License:        EPL-1.0
@@ -24,6 +26,8 @@ Patch7:         sblim-cmpi-base-1.6.4-dont-install-license.patch
 Patch8:         sblim-cmpi-base-1.6.4-fix-get-os-install-date.patch
 # Patch9: fixes possible null pointer dereferences after strstr calls
 Patch9:         sblim-cmpi-base-1.6.4-fix-possible-null-dereference.patch
+# Patch10: adds support for Image Mode
+Patch10:        sblim-cmpi-base-1.6.4-image-mode.patch
 Requires:       cim-server sblim-indication_helper
 BuildRequires: make
 BuildRequires:  perl-generators
@@ -45,6 +49,7 @@ SBLIM (Standards Based Linux Instrumentation for Manageability)
 CMPI (Common Manageability Programming Interface) Base Provider
 development header files and link libraries.
 
+%if 0%{?with_test_subpackage}
 %package test
 Summary:        SBLIM CMPI Base Providers Test Cases
 Requires:       %{name} = %{version}-%{release}
@@ -54,23 +59,29 @@ Requires:       sblim-testsuite
 SBLIM (Standards Based Linux Instrumentation for Manageability)
 CMPI (Common Manageability Programming Interface) Base Provider
 Testcase Files for the SBLIM Testsuite.
+%endif
 
 %prep
 %setup -q
 autoreconf --install --force
-%patch0 -p0 -b .missing-fclose
-%patch1 -p0 -b .methods-enable
-%patch2 -p1 -b .double-fclose
-%patch3 -p1 -b .docdir
-%patch4 -p1 -b .pegasus-interop
-%patch5 -p1 -b .prov-reg-sfcb-systemd
-%patch6 -p1 -b .list-lib-dependencies
-%patch7 -p1 -b .dont-install-license
-%patch8 -p1 -b .fix-get-os-install-date
-%patch9 -p1 -b .fix-possible-null-dereference.patch
+%patch -P 0 -p0 -b .missing-fclose
+%patch -P 1 -p0 -b .methods-enable
+%patch -P 2 -p1 -b .double-fclose
+%patch -P 3 -p1 -b .docdir
+%patch -P 4 -p1 -b .pegasus-interop
+%patch -P 5 -p1 -b .prov-reg-sfcb-systemd
+%patch -P 6 -p1 -b .list-lib-dependencies
+%patch -P 7 -p1 -b .dont-install-license
+%patch -P 8 -p1 -b .fix-get-os-install-date
+%patch -P 9 -p1 -b .fix-possible-null-dereference.patch
+%patch -P 10 -p1 -b .image-mode
 
 %build
-%configure TESTSUITEDIR=%{_datadir}/sblim-testsuite --disable-static
+%configure --disable-static \
+%if 0%{?with_test_subpackage}
+        TESTSUITEDIR=%{_datadir}/sblim-testsuite \
+%endif
+
 sed -i 's|^hardcode_libdir_flag_spec=.*|hardcode_libdir_flag_spec=""|g' libtool
 sed -i 's|^runpath_var=LD_RUN_PATH|runpath_var=DIE_RPATH_DIE|g' libtool
 make
@@ -94,6 +105,7 @@ rm -f $RPM_BUILD_ROOT/%{_libdir}/cmpi/*a
 %{_includedir}/*
 %{_libdir}/*.so
 
+%if 0%{?with_test_subpackage}
 %files test
 %dir %{_datadir}/sblim-testsuite/cim
 %dir %{_datadir}/sblim-testsuite/system
@@ -103,6 +115,7 @@ rm -f $RPM_BUILD_ROOT/%{_libdir}/cmpi/*a
 %{_datadir}/sblim-testsuite/system/linux/*.system
 %{_datadir}/sblim-testsuite/system/linux/*.sh
 %{_datadir}/sblim-testsuite/system/linux/*.pl
+%endif
 
 %global SCHEMA %{_datadir}/%{name}/Linux_Base.mof %{_datadir}/%{name}/Linux_BaseIndication.mof
 
@@ -120,6 +133,10 @@ rm -f $RPM_BUILD_ROOT/%{_libdir}/cmpi/*a
 %postun -p /sbin/ldconfig
 
 %changelog
+* Thu Dec 11 2025 Vitezslav Crhonek <vcrhonek@redhat.com> - 1.6.4-21
+- Add support for Image Mode
+  Resolves: RHEL-132483
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 1.6.4-20
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
